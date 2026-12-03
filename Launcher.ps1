@@ -1,6 +1,9 @@
 ﻿param([ValidateSet('Install','Check','Uninstall','Recover','Repair')][string]$Mode='Install')
 $ErrorActionPreference='Stop'
 try {
+    if($Mode -in @('Install','Repair','Check')){
+        try {. (Join-Path $PSScriptRoot 'Update.ps1'); Show-UpdateNotice} catch {Write-Host 'Update check unavailable; continuing normally.'}
+    }
     $roots=@()
     foreach($key in @('HKCU:\Software\Valve\Steam','HKLM:\SOFTWARE\WOW6432Node\Valve\Steam')){
         $reg=Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue

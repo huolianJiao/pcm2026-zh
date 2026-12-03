@@ -20,13 +20,16 @@ def main():
                 assert (tmp/name).resolve().is_relative_to(tmp.resolve()),name
             assert z.testzip() is None,'ZIP checksum failure'
             z.extractall(tmp)
-        roots=list(tmp.glob('*/payload/manifest.json'));assert len(roots)==1
-        package=roots[0].parents[1];payload=package/'payload'
+        roots=list(tmp.glob('*/app/payload/manifest.json'));assert len(roots)==1
+        package=roots[0].parents[1];payload=package/'payload'
+        outer=package.parent
+        assert {p.name for p in outer.iterdir()}=={'Start.cmd','app'}, 'Unexpected root files'
+        assert (outer/'Start.cmd').read_bytes()==(ROOT/'Start.cmd').read_bytes()
         m=json.loads(roots[0].read_text(encoding='utf-8-sig'))
         assert m['pak']=='pakchunk99-PCM2026ZH_P.pak'
         assert sha(payload/'GameCyclingDLL_Master.dll')==m['dll_after']
         assert sha(payload/m['pak'])==m['sha256']
-        for name in ('Install.ps1','Launcher.ps1','Install.cmd','Check.cmd','Uninstall.cmd','Recover.cmd','Repair.cmd'):
+        for name in ('Install.ps1','Launcher.ps1','Install.cmd','Check.cmd','Uninstall.cmd','Recover.cmd','Repair.cmd','GUI.ps1','GUI.cmd','GuiMessages.ps1','Update.ps1','Check-Update.ps1','Check-Update.cmd'):
             assert (package/name).read_bytes()==(ROOT/name).read_bytes(),('Script/source mismatch',name)
         files=read_overlay(payload/m['pak'])
         expected={f'PCM/Content/Gui/fonts_{s}.{e}' for s in ('sma','nor','big','4k') for e in ('xml','uasset','uexp')}
