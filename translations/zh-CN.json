@@ -19788,6 +19788,12 @@
     "zh": "比赛排名评价（队内最佳车手）"
   },
   {
+    "idloc": 16296,
+    "strid": "Planner_Disabled",
+    "source_sha256": "c0f819463c4c66c934aad066407a28f3bf137aa5b15d59c65a86eee301831352",
+    "zh": "你可从 $DATE 起管理赛事报名并安排车手状态。\\n\\n- $DATEFIT：确认车手状态安排（赛季前）。\\n- $DATESEASONPROGRAM：计算车手的赛季计划和赛事日程。\\n- $DATECALENDAR：确认赛事日程调整（1月至3月）。\\n- $DATESPONSORSOBJ：确认赞助商赛事目标。"
+  },
+  {
     "idloc": 16297,
     "strid": "AbbrevWeekLoad",
     "source_sha256": "abb18c5a9be262bf187f4a8ae77713613fea01aa637f5a758415ccab20dd3b7f",
@@ -31032,6 +31038,18 @@
     "zh": "好了，我已经移除了其他赛事，但保留了赛季赛程中包含的赛事。现在轮到你来完善赛历了！"
   },
   {
+    "idloc": 19754,
+    "strid": "Assistant_ProgramCompute_Confirm_Deleteall",
+    "source_sha256": "f4982f912460a52d8a4e1bbe3a8d297626300cf34e8f4767326cc75664260916",
+    "zh": "注意：此选项适合经验丰富的玩家。\\n你需要手动安排车手的全部赛事日程。\\n\\n确定要清空车手日程中的所有赛事吗？\\n如有误操作，可重新自动生成完整赛季计划，但这会覆盖所有手动调整。"
+  },
+  {
+    "idloc": 19755,
+    "strid": "Assistant_ProgramCompute_Confirm_Deleteotherraces",
+    "source_sha256": "597af04e7de7f646a071c1ddc237c20449f7251cb427d37dc89017e2b5d7c9ee",
+    "zh": "注意：此选项适合经验丰富的玩家。\\n你需要手动安排车手参加赛季计划以外的赛事。\\n\\n确定要移除车手日程中所有不在赛季计划内的赛事吗？\\n如有误操作，可重新自动生成完整赛季计划，但这会覆盖所有手动调整。"
+  },
+  {
     "idloc": 19756,
     "strid": "PlannerFitness_RecomputeOne",
     "source_sha256": "6cfed0644fe36407bafec26afa71d41589689ca71f39eca544a296be1ad77699",
@@ -31096,24 +31114,6 @@
     "strid": "PeriodList",
     "source_sha256": "2b6bb69d9ea319a1178cce866926f1056da7bb9ea80ce47e28371795719911aa",
     "zh": "$DATEBEGIN - $DATEEND：报名截止日期：$DATE"
-  },
-  {
-    "idloc": 16296,
-    "strid": "Planner_Disabled",
-    "source_sha256": "c0f819463c4c66c934aad066407a28f3bf137aa5b15d59c65a86eee301831352",
-    "zh": "你可从 $DATE 起管理赛事报名并安排车手状态。\\n\\n- $DATEFIT：确认车手状态安排（赛季前）。\\n- $DATESEASONPROGRAM：计算车手的赛季计划和赛事日程。\\n- $DATECALENDAR：确认赛事日程调整（1月至3月）。\\n- $DATESPONSORSOBJ：确认赞助商赛事目标。"
-  },
-  {
-    "idloc": 19754,
-    "strid": "Assistant_ProgramCompute_Confirm_Deleteall",
-    "source_sha256": "f4982f912460a52d8a4e1bbe3a8d297626300cf34e8f4767326cc75664260916",
-    "zh": "注意：此选项适合经验丰富的玩家。\\n你需要手动安排车手的全部赛事日程。\\n\\n确定要清空车手日程中的所有赛事吗？\\n如有误操作，可重新自动生成完整赛季计划，但这会覆盖所有手动调整。"
-  },
-  {
-    "idloc": 19755,
-    "strid": "Assistant_ProgramCompute_Confirm_Deleteotherraces",
-    "source_sha256": "597af04e7de7f646a071c1ddc237c20449f7251cb427d37dc89017e2b5d7c9ee",
-    "zh": "注意：此选项适合经验丰富的玩家。\\n你需要手动安排车手参加赛季计划以外的赛事。\\n\\n确定要移除车手日程中所有不在赛季计划内的赛事吗？\\n如有误操作，可重新自动生成完整赛季计划，但这会覆盖所有手动调整。"
   },
   {
     "idloc": 19767,
