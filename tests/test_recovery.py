@@ -19,7 +19,7 @@ class RecoveryTests(unittest.TestCase):
         self.script=ROOT/'Install.ps1'
     def tearDown(self):self.tmp.cleanup()
     def run_mode(self,mode,script=None):
-        env=os.environ.copy();env.pop('PSModulePath',None)
+        env=os.environ.copy();env.pop('PSModulePath',None);env['APPDATA']=str(self.root/'profile')
         return subprocess.run(['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(script or self.script),'-GamePath',str(self.game),'-PayloadPath',str(self.payload),'-Mode',mode],capture_output=True,env=env)
     def inject(self,needle,action):
         text=self.script.read_text(encoding='utf-8-sig');self.assertEqual(text.count(needle),1)
@@ -107,7 +107,7 @@ class RecoveryTests(unittest.TestCase):
         folder=self.root/'cmd-test';folder.mkdir()
         (folder/'Launcher.ps1').write_text('exit 37')
         (folder/'Install.cmd').write_bytes((ROOT/'Install.cmd').read_bytes())
-        env=os.environ.copy();env.pop('PSModulePath',None)
+        env=os.environ.copy();env.pop('PSModulePath',None);env['APPDATA']=str(self.root/'profile')
         r=subprocess.run(['cmd.exe','/d','/c','Install.cmd'],cwd=folder,input=b'\r\n',capture_output=True,env=env)
         self.assertEqual(r.returncode,37,r.stdout+r.stderr)
     def test_concurrent_installer_lock(self):
@@ -122,3 +122,53 @@ class RecoveryTests(unittest.TestCase):
         finally:kernel.CloseHandle(handle)
         self.assertEqual(self.dll.read_bytes(),self.original)
 
+
+    def test_default_language_repair(self):
+        stock,zh=b'original database',b'Chinese database'
+        db=self.root/'profile/Pro Cycling Manager 2026/Mod/Default/OfficialLocal.cdb'
+        db.parent.mkdir(parents=True)
+        backup=db.parents[2]/'PCM26-ZH-Backup-26869579/OfficialLocal.original.cdb'
+        overlay=b'pak'+zh
+        (self.payload/self.pak.name).write_bytes(overlay)
+        self.manifest['sha256']=sha(overlay)
+        (self.payload/'manifest.json').write_text(json.dumps(self.manifest))
+        script=self.script.read_text(encoding='utf-8-sig')
+        for old,new in [
+            ('057e8bf8d1d9b8115f8bbf1994eccbd04d53fa8f782e3d4736f080a986330a49',sha(overlay)),
+            ('f4ca491217d7390b9d16b5be88eb5bc22bcc137c89eab48bab76389d9ba7b7af',sha(stock)),
+            ('e35fd8e8d04625d939a3a57a45a900c8cb1cd26e1b3ffc805ebd19e873246dfe',sha(zh)),
+            ('Position=1458558','Position=3'),('ReadBytes(1453323)',f'ReadBytes({len(zh)})')]:
+            self.assertIn(old,script)
+            script=script.replace(old,new)
+        self.script=self.root/'test.ps1'
+        self.script.write_text(script,encoding='utf-8-sig')
+        self.require_ok('Install')
+        self.assertFalse(db.exists())
+        db.write_bytes(b'custom')
+        self.require_ok('Repair')
+        self.assertEqual(db.read_bytes(),b'custom')
+        self.assertFalse(backup.exists())
+        db.write_bytes(stock)
+        self.require_ok('Check')
+        self.assertEqual(db.read_bytes(),stock)
+        db.chmod(0o444)
+        try:
+            self.assertNotEqual(self.run_mode('Repair').returncode,0)
+        finally:
+            db.chmod(0o666)
+        self.require_ok('Repair')
+        self.assertEqual(db.read_bytes(),zh)
+        self.assertEqual(backup.read_bytes(),stock)
+        stamp=db.stat().st_mtime_ns
+        self.require_ok('Install')
+        self.assertEqual(db.stat().st_mtime_ns,stamp)
+        db.write_bytes(stock)
+        backup.write_bytes(b'corrupt')
+        self.assertNotEqual(self.run_mode('Repair').returncode,0)
+        self.assertEqual(db.read_bytes(),stock)
+        self.assertEqual(backup.read_bytes(),b'corrupt')
+        backup.write_bytes(stock)
+        self.require_ok('Repair')
+        db.write_bytes(b'custom again')
+        self.require_ok('Uninstall')
+        self.assertEqual(db.read_bytes(),b'custom again')

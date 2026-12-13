@@ -53,10 +53,21 @@ def main():
             dll=game/'PCM/Binaries/Win64/GameCyclingDLL_Master.dll';dll.parent.mkdir(parents=True)
             (game/'PCM/Content/Paks').mkdir(parents=True)
             dll.write_bytes(args.original_dll.read_bytes())
-            env=os.environ.copy();env.pop('PSModulePath',None)
-            for mode in ('Install','Check','Install','Uninstall'):
+            env=os.environ.copy();env.pop('PSModulePath',None)
+            env['APPDATA']=str(tmp/'profile')
+            db=tmp/'profile/Pro Cycling Manager 2026/Mod/Default/OfficialLocal.cdb'
+            if args.assets:
+                db.parent.mkdir(parents=True)
+                stock=(args.assets/'Database/OfficialLocal.cdb').read_bytes()
+                db.write_bytes(stock)
+            for mode in ('Install','Check','Repair','Install','Uninstall'):
+                if args.assets and mode=='Check':
+                    db.write_bytes(stock)
                 result=subprocess.run(['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(package/'Install.ps1'),'-GamePath',str(game),'-PayloadPath',str(payload),'-Mode',mode],env=env,capture_output=True)
                 assert result.returncode==0,(mode,result.stdout,result.stderr)
+                if args.assets:
+                    expected_db=stock if mode in ('Check','Uninstall') else files['PCM/Content/Database/OfficialLocal.cdb']
+                    assert db.read_bytes()==expected_db,mode
                 print('PASS: actual release payload '+mode,flush=True)
             assert sha(dll)==m['dll_before']
             assert not (game/'PCM/Content/Paks'/m['pak']).exists()

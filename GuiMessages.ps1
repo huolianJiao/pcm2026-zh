@@ -1,7 +1,7 @@
 ﻿function Convert-GuiMessage([string]$Text) {
     $messages=@{
         'PASS: DLL, overlay and original backup verified.'='检查通过：字体补丁、汉化包和原版备份均完整。'
-        'Already installed; files and original backup verified.'='已安装当前版本，文件和原版备份均校验通过，无需重复安装。'
+        'Already installed; files and original backup verified.'='已安装当前版本，主文件和原版备份校验通过。'
         'Installed and verified. Choose Dansk (Danish). English remains original.'='安装成功，校验通过。请在游戏中选择 Dansk（丹麦语），英语保持原文。'
         'Uninstalled and verified. Original DLL restored; backups retained.'='卸载成功：已恢复原版 DLL，并保留备份。'
         'Previous state restored and verified. Backups retained.'='恢复成功：已回到操作前状态，校验通过，备份已保留。'

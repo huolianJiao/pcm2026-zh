@@ -1,9 +1,15 @@
 ﻿param(
  [Parameter(Mandatory=$true)][string]$GamePath,
  [ValidateSet('Install','Check','Uninstall','Recover','Repair')][string]$Mode='Install',
- [string]$PayloadPath=(Join-Path $PSScriptRoot 'build\payload')
+ [string]$PayloadPath
 )
-$ErrorActionPreference='Stop'
+$ErrorActionPreference='Stop'
+if(!$PayloadPath){
+ $PayloadPath=Join-Path $PSScriptRoot 'build\payload'
+ if(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'payload\manifest.json')){
+  $PayloadPath=Join-Path $PSScriptRoot 'payload'
+ }
+}
 Set-StrictMode -Version Latest
 function Hash([string]$p) {
  $s=[IO.File]::OpenRead($p);$a=[Security.Cryptography.SHA256]::Create()
@@ -22,13 +28,15 @@ function AtomicCopy([string]$source,[string]$dest,[string]$expected,[string]$pre
  Plain $source;Plain $dest
  if((Hash $source) -ne $expected){throw ('Source hash mismatch: '+$source)}
  $temp=$dest+'.pcm26-'+[Guid]::NewGuid().ToString('N')+'.tmp'
- [IO.File]::Copy($source,$temp,$false)
+ [IO.File]::Copy($source,$temp,$false)
+ try {
  $f=[IO.File]::Open($temp,[IO.FileMode]::Open,[IO.FileAccess]::Write,[IO.FileShare]::None)
  try {$f.Flush($true)} finally {$f.Dispose()}
  if((Hash $temp) -ne $expected){throw 'Staged file hash mismatch'}
  if($previous -and (Current $dest) -ne $previous){throw ('Target changed before replacement: '+$dest)}
  if(Test-Path -LiteralPath $dest){[IO.File]::Replace($temp,$dest,[NullString]::Value)}else{[IO.File]::Move($temp,$dest)}
- if((Hash $dest) -ne $expected){throw ('Target hash mismatch: '+$dest)}
+ if((Hash $dest) -ne $expected){throw ('Target hash mismatch: '+$dest)}
+ } finally {if([IO.File]::Exists($temp)){[IO.File]::Delete($temp)}}
 }
 function AtomicJson($object,[string]$dest) {
  Plain $dest;$temp=$dest+'.'+[Guid]::NewGuid().ToString('N')+'.tmp'
@@ -37,7 +45,64 @@ function AtomicJson($object,[string]$dest) {
  try {$f.Flush($true)} finally {$f.Dispose()}
  if(Test-Path -LiteralPath $dest){[IO.File]::Replace($temp,$dest,[NullString]::Value)}else{[IO.File]::Move($temp,$dest)}
 }
-function Closed {if(Get-Process -Name 'PCM-Win64-Shipping' -ErrorAction SilentlyContinue){throw 'Save and close PCM2026 first'}}
+function Closed {if(Get-Process -Name 'PCM-Win64-Shipping','PCM' -ErrorAction SilentlyContinue){throw 'Save and close PCM2026 first'}}
+# Only this verified overlay has the following uncompressed OfficialLocal entry.
+# Keep profile changes separate from the game transaction, after commit only.
+function Sync-DefaultDatabase {
+ if($m.sha256 -ne '057e8bf8d1d9b8115f8bbf1994eccbd04d53fa8f782e3d4736f080a986330a49'){
+  Write-Host '当前汉化包未适配默认语言库修复，已跳过。'
+  return
+ }
+ $stock='f4ca491217d7390b9d16b5be88eb5bc22bcc137c89eab48bab76389d9ba7b7af'
+ $translated='e35fd8e8d04625d939a3a57a45a900c8cb1cd26e1b3ffc805ebd19e873246dfe'
+ $stage=$null
+ try {
+  if(!$env:APPDATA -or ![IO.Path]::IsPathRooted($env:APPDATA)){throw '找不到当前用户的 AppData 目录'}
+  $root=Join-Path $env:APPDATA 'Pro Cycling Manager 2026'
+  $db=Join-Path $root 'Mod\Default\OfficialLocal.cdb'
+  $saved=Join-Path $root 'PCM26-ZH-Backup-26869579\OfficialLocal.original.cdb'
+  Plain $db
+  $found=Current $db
+  if($found -eq 'absent'){Write-Host '默认语言库尚未生成，保留游戏首次启动时的初始化流程。';return}
+  if($found -notin @($translated,$stock)){
+   Write-Host ('默认语言库版本未知，可能经过自定义修改，已保留原文件。请核对 '+$db)
+   return
+  }
+  if($Mode -eq 'Uninstall'){
+   Plain $saved
+   if($found -ne $translated -or (Current $saved) -eq 'absent'){return}
+   if((Current $saved) -ne $stock){throw '原版语言库备份校验失败'}
+   Closed
+   AtomicCopy $saved $db $stock $translated
+   Write-Host '默认语言库已恢复为修复前的原版，备份已保留。'
+   return
+  }
+  if($found -eq $translated){Write-Host '默认语言库已是中文，未重复写入。';return}
+  if($Mode -eq 'Check'){Write-Host '默认语言库仍是原版，选车队时可能显示丹麦语。请退出游戏后点击“自动修复”。';return}
+  Closed
+  if(([IO.File]::GetAttributes($db) -band [IO.FileAttributes]::ReadOnly) -ne 0){throw '默认语言库为只读，请确认文件属性后重试'}
+  Plain $saved
+  [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($saved)) | Out-Null
+  if((Current $saved) -eq 'absent'){AtomicCopy $db $saved $stock 'absent'}
+  if((Current $saved) -ne $stock){throw '原版语言库备份校验失败，已停止覆盖'}
+  $reader=[IO.BinaryReader]::new([IO.File]::OpenRead($pak))
+  try {
+   $reader.BaseStream.Position=1458558
+   $bytes=$reader.ReadBytes(1453323)
+  } finally {$reader.Dispose()}
+  $stage=$saved+'.'+[Guid]::NewGuid().ToString('N')+'.tmp'
+  $stream=[IO.File]::Open($stage,[IO.FileMode]::CreateNew)
+  try {$stream.Write($bytes,0,$bytes.Length)} finally {$stream.Dispose()}
+  Closed
+  AtomicCopy $stage $db $translated $stock
+  Write-Host ('默认语言库已修复并校验。原版备份位于 '+$saved)
+ } catch {
+  throw ('默认语言库操作未完成，游戏主文件操作结果不受影响。请检查文件权限、占用及备份。'+$_.Exception.Message)
+ } finally {
+  if($stage -and [IO.File]::Exists($stage)){[IO.File]::Delete($stage)}
+ }
+}
+
 function Manifest($m) {
  if($m.pak -ne 'pakchunk99-PCM2026ZH_P.pak'){throw 'Unexpected pak filename'}
  foreach($h in @($m.dll_before,$m.dll_after,$m.sha256)){if($h -cnotmatch '^[a-f0-9]{64}$'){throw 'Invalid manifest hash'}}
@@ -126,14 +191,14 @@ try {
    if(!(Test-Path -LiteralPath $statePath) -or (Current $original) -ne $m.dll_before){throw 'Unmanaged old installation: restore with old installer first'}
    $state=Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json;Manifest $state
    if($state.dll_before -ne $m.dll_before -or $state.dll_after -ne $m.dll_after -or $state.sha256 -ne $m.sha256){throw 'Installer state mismatch'}
-   Write-Host 'Already installed; files and original backup verified.';exit
+   Write-Host 'Already installed; files and original backup verified.';Sync-DefaultDatabase;exit
   }
   if((Current $dll) -ne $m.dll_before -or (Test-Path -LiteralPath $pak) -or (Test-Path -LiteralPath $statePath)){throw 'Unknown version or existing mod; restore previous installation first'}
  }else{
   if(!(Test-Path -LiteralPath $statePath)){throw 'Installer state missing; do not overwrite files manually'}
   $m=Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json;Manifest $m
   if((Current $dll) -ne $m.dll_after -or (Current $pak) -ne $m.sha256 -or (Current $original) -ne $m.dll_before){throw 'Installed files or original backup changed; preserve files and consult recovery instructions'}
-  if($Mode -eq 'Check'){Write-Host 'PASS: DLL, overlay and original backup verified.';exit}
+  if($Mode -eq 'Check'){Write-Host 'PASS: DLL, overlay and original backup verified.';Sync-DefaultDatabase;exit}
  }
  $volume=[IO.DriveInfo]::new([IO.Path]::GetPathRoot($game))
  $bytes=(Get-Item -LiteralPath $dll).Length
@@ -179,4 +244,5 @@ try {
  }
  if($Mode -eq 'Install'){Write-Host 'Installed and verified. Choose Dansk (Danish). English remains original.'}
  else{Write-Host 'Uninstalled and verified. Original DLL restored; backups retained.'}
+ Sync-DefaultDatabase
 } finally {if($null -ne $lock){$lock.Dispose()}}

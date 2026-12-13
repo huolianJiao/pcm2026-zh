@@ -1,6 +1,6 @@
 ﻿param([switch]$SelfTest)
 $ErrorActionPreference='Stop'
-$operationNames=@{Install='安装汉化';Repair='更新后修复';Check='检查文件';Uninstall='卸载汉化';Recover='中断恢复';Update='检查更新'}
+$operationNames=@{Install='安装汉化';Repair='自动修复';Check='检查文件';Uninstall='卸载汉化';Recover='中断恢复';Update='检查更新'}
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
@@ -52,7 +52,7 @@ function Begin-Operation([string]$Mode){
         if($Mode -ne 'Update'){
             if(!(Test-Path -LiteralPath (Join-Path $game 'PCM\Binaries\Win64\GameCyclingDLL_Master.dll'))){throw '请选择游戏根目录（包含 PCM 子目录），不要选择 Win64。'}
             if($Mode -in @('Install','Repair','Uninstall','Recover')){
-                $answer=[Windows.Forms.MessageBox]::Show($form,'请确认游戏已退出。将执行所选操作，并保留备份。','确认操作','OKCancel','Information')
+                $answer=[Windows.Forms.MessageBox]::Show($form,'请确认游戏已退出。安装和修复会同时检查默认语言库，替换前保留备份。卸载会恢复本工具备份的原版文件。','确认操作','OKCancel','Information')
                 if($answer -ne 'OK'){return}
             }
         }
@@ -109,7 +109,7 @@ $timer.Add_Tick({
         }
     }
 })
-$labels=@('安装汉化','更新后修复','检查文件','卸载汉化','中断恢复','检查更新')
+$labels=@('安装汉化','自动修复','检查文件','卸载汉化','中断恢复','检查更新')
 $modes=@('Install','Repair','Check','Uninstall','Recover','Update')
 for($i=0;$i -lt $labels.Count;$i++){
     $button=New-Object Windows.Forms.Button

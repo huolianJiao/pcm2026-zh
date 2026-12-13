@@ -1,8 +1,14 @@
 ﻿param(
-    [ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?$')][string]$Version='v0.8.1',
-    [string]$PayloadPath=(Join-Path $PSScriptRoot 'build\payload')
+    [ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?$')][string]$Version='v0.8.2',
+    [string]$PayloadPath
 )
-$ErrorActionPreference='Stop'
+$ErrorActionPreference='Stop'
+if(!$PayloadPath){
+ $PayloadPath=Join-Path $PSScriptRoot 'build\payload'
+ if(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'payload\manifest.json')){
+  $PayloadPath=Join-Path $PSScriptRoot 'payload'
+ }
+}
 $payload=(Resolve-Path -LiteralPath $PayloadPath).Path
 $m=Get-Content -LiteralPath (Join-Path $payload 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 if($m.pak -ne 'pakchunk99-PCM2026ZH_P.pak'){throw 'Unexpected pak filename'}
