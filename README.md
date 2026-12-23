@@ -1,12 +1,12 @@
 # PCM26 简体中文汉化
 
-Pro Cycling Manager 2026 非官方简体中文补丁，当前版本 **v0.8.2**。仅替换 **Dansk（丹麦语）**，英语保留原文。
+Pro Cycling Manager 2026 非官方简体中文补丁，当前版本 **v0.8.3**。仅替换 **Dansk（丹麦语）**，英语保留原文。
 
 非官方项目，许可范围与已知分发风险见[发布风险核查](docs/RIGHTS_REVIEW.md)。本版新增事务日志、失败回滚和中断恢复，仍为预览版。
 
 ## 普通玩家安装
 
-1. 在本仓库 Releases 下载 **PCM26-ZH-v0.8.2.zip**，不要下载 GitHub 自动生成的 Source code ZIP。
+1. 在本仓库 Releases 下载 **PCM26-ZH-v0.8.3.zip**，不要下载 GitHub 自动生成的 Source code ZIP。
 
 2. 保存进度并退出游戏。Steam 更新后旧汉化变成问号时，请使用下方的自动修复流程；其他汉化请按其原安装说明处理。
 
@@ -30,9 +30,9 @@ Pro Cycling Manager 2026 非官方简体中文补丁，当前版本 **v0.8.2**�
 
 | 平台 | Windows x64，Steam PCM2026 |
 
-| 已适配游戏版本 | Steam Build 26869579 |
+| 已适配游戏版本 | Steam Build 27476508 |
 
-| 原版 DLL SHA256 | `da0188c3eaeb6d7321b80de380fd2bf518ee185dbf0eef1840eb1efbe0a5370f` |
+| 原版 DLL SHA256 | `7321bceff3d1e78481312765a1b764552f616e2ce7c8b88ef7ad2398779935d8` |
 
 | 主文本 | 5560条非空记录已归类，5191条含中文 |
 
@@ -64,23 +64,23 @@ Pro Cycling Manager 2026 非官方简体中文补丁，当前版本 **v0.8.2**�
 
 ## 主菜单中文，选车队却显示丹麦语
 
-保存并退出游戏，使用玩游戏的 Windows 账户打开新版 Start.cmd，确认游戏目录后点击“自动修复”。已装 v0.8.1 的玩家无需先卸载。完成后重启游戏，选择 Dansk，用默认数据库进入经理模式检查“选择车队”和“下一步”。
+保存并退出游戏，使用玩游戏的 Windows 账户打开新版 Start.cmd，确认游戏目录后点击“自动修复”。已装 v0.8.2 的玩家无需先卸载。完成后重启游戏，选择 Dansk，用默认数据库进入经理模式检查“选择车队”和“下一步”。
 
 - “安装汉化”和“自动修复”都会检查 %APPDATA%\Pro Cycling Manager 2026\Mod\Default\OfficialLocal.cdb。“检查文件”只报告结果。
-- 仅对已验证的 Build 26869579 汉化包和原版语言库生效。工具先备份到 %APPDATA%\Pro Cycling Manager 2026\PCM26-ZH-Backup-26869579\OfficialLocal.original.cdb，再从已校验的汉化包提取中文库，校验后原子替换。卸载时仅在备份有效、当前文件仍匹配汉化版时还原。
+- 仅对已验证的 Build 27476508 汉化包和原版语言库生效。工具先备份到 %APPDATA%\Pro Cycling Manager 2026\PCM26-ZH-Backup-27476508\OfficialLocal.original.cdb，再从已校验的汉化包提取中文库，校验后原子替换。卸载时仅在备份有效、当前文件仍匹配汉化版时还原。
 - 已汉化、未知或自定义文件保持不变。文件不存在时交给游戏初始化。不会修改其他 Mod、存档或英语。若提示只读、占用或权限错误，主文件操作已完成，请保留备份并检查提示中的问题。游戏运行时不会后台监控或强制写入。
 
 ## Steam 更新后修复汉化（玩家）
 
 Steam 更新可能覆盖字体补丁 DLL，但留下汉化 pak，导致中文显示问号。**不要将旧版 DLL 复制回新版游戏，也不要跳过版本检查。**
 
-1. 保存进度并退出游戏，检查本页的兼容 Steam Build。本版只适配 **26869579**。
+1. 保存进度并退出游戏，检查本页的兼容 Steam Build。本版只适配 **27476508**。
 
 2. 从 [Releases](https://github.com/huolianJiao/pcm2026-zh/releases) 下载匹配版本的安装 ZIP，完整解压到独立目录。
 
 3. 如果是更新后残留本项目旧汉化，点击 **自动修复**，确认游戏根目录。首次安装点击 **安装汉化**。
 
-4. 修复器核对新版原 DLL 和已知旧汉化包的哈希，将旧包保存到 `PCM26-ZH-Backup-26869579/update-*/previous-overlay.pak`，备份新版原 DLL，再安装新版补丁。遇到未知文件会停止。
+4. 修复器核对新版原 DLL 和已知旧汉化包的哈希，将旧包保存到 `PCM26-ZH-Backup-27476508/update-*/previous-overlay.pak`，备份新版原 DLL，再安装新版补丁。遇到未知文件会停止。
 
 5. 双击 **Check.cmd**。成功后启动游戏，语言选择 **Dansk（丹麦语）**；英语保持原文。
 
@@ -107,9 +107,9 @@ Steam 更新可能覆盖字体补丁 DLL，但留下汉化 pak，导致中文显
 版本适配需要重新分析游戏二进制，目前不能自动保证兼容未来更新。
 
 
-# v0.8.2 — Steam Build 26869579
+# v0.8.3 — Steam Build 27476508
 
-- 兼容 v0.8.1 的 DLL 和汉化包，新增默认语言库检测、自动修复与卸载还原。
+- 适配新版游戏 DLL，保留默认语言库检测、自动修复与卸载还原。
 - 只替换 Dansk，保留原有 5560 条译文和字体补丁。
 
 ## 检查汉化更新
@@ -121,7 +121,7 @@ Steam 更新可能覆盖字体补丁 DLL，但留下汉化 pak，导致中文显
 工具不自动下载或安装。请先查看新版本支持的 Steam Build，再按安装/修复说明操作。需要完全离线时，可设置环境变量 PCM26_ZH_SKIP_UPDATE=1，或直接使用 Install.ps1。
 ## 本地 GUI 管理器
 
-完整解压 v0.8.2 安装包，双击 Start.cmd。无需 Python 或额外 GUI 运行库，使用 Windows 自带 PowerShell 5.1 和 Windows Forms。
+完整解压 v0.8.3 安装包，双击 Start.cmd。无需 Python 或额外 GUI 运行库，使用 Windows 自带 PowerShell 5.1 和 Windows Forms。
 
 窗口自动查找 Steam 游戏目录，也可手动选择。六个按钮分别执行安装汉化、自动修复、检查文件、卸载汉化、中断恢复、检查更新。结果显示在日志区域。会修改游戏的操作需先确认；执行时不可同时操作或关闭窗口。检查更新是手动按钮，不在后台运行。
 

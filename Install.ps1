@@ -49,7 +49,7 @@ function Closed {if(Get-Process -Name 'PCM-Win64-Shipping','PCM' -ErrorAction Si
 # Only this verified overlay has the following uncompressed OfficialLocal entry.
 # Keep profile changes separate from the game transaction, after commit only.
 function Sync-DefaultDatabase {
- if($m.sha256 -ne '057e8bf8d1d9b8115f8bbf1994eccbd04d53fa8f782e3d4736f080a986330a49'){
+ if($m.sha256 -ne '1b13c7e6cbf62bc88ff11bff1f4b1e612be5d36dc39002448ec4b04d334ca469'){
   Write-Host '当前汉化包未适配默认语言库修复，已跳过。'
   return
  }
@@ -60,7 +60,7 @@ function Sync-DefaultDatabase {
   if(!$env:APPDATA -or ![IO.Path]::IsPathRooted($env:APPDATA)){throw '找不到当前用户的 AppData 目录'}
   $root=Join-Path $env:APPDATA 'Pro Cycling Manager 2026'
   $db=Join-Path $root 'Mod\Default\OfficialLocal.cdb'
-  $saved=Join-Path $root 'PCM26-ZH-Backup-26869579\OfficialLocal.original.cdb'
+  $saved=Join-Path $root 'PCM26-ZH-Backup-27476508\OfficialLocal.original.cdb'
   Plain $db
   $found=Current $db
   if($found -eq 'absent'){Write-Host '默认语言库尚未生成，保留游戏首次启动时的初始化流程。';return}
@@ -110,7 +110,7 @@ function Manifest($m) {
 $game=[IO.Path]::GetFullPath((Resolve-Path -LiteralPath $GamePath).Path)
 $dll=Join-Path $game 'PCM\Binaries\Win64\GameCyclingDLL_Master.dll'
 $pak=Join-Path $game 'PCM\Content\Paks\pakchunk99-PCM2026ZH_P.pak'
-$backup=Join-Path $game 'PCM26-ZH-Backup-26869579'
+$backup=Join-Path $game 'PCM26-ZH-Backup-27476508'
 $original=Join-Path $backup 'GameCyclingDLL_Master.original.dll'
 $statePath=Join-Path $backup 'installed.json'
 $pending=Join-Path $backup 'pending.json'

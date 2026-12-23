@@ -36,7 +36,7 @@ def align(n,a):return (n+a-1)//a*a
 
 def build_dll(mapping,diagnostic=False):
     data=bytearray((OUT/'GameCyclingDLL_Master.original.dll').read_bytes())
-    assert sha(data)=='da0188c3eaeb6d7321b80de380fd2bf518ee185dbf0eef1840eb1efbe0a5370f'
+    assert sha(data)=='7321bceff3d1e78481312765a1b764552f616e2ce7c8b88ef7ad2398779935d8'
     def relocate(rva):return rva
     pe=struct.unpack_from('<I',data,60)[0];opt=pe+24
     count=struct.unpack_from('<H',data,pe+6)[0];st=opt+struct.unpack_from('<H',data,pe+20)[0]

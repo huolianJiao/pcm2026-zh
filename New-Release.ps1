@@ -1,5 +1,5 @@
 ﻿param(
-    [ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?$')][string]$Version='v0.8.2',
+    [ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?$')][string]$Version='v0.8.3',
     [string]$PayloadPath
 )
 $ErrorActionPreference='Stop'

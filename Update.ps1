@@ -71,7 +71,7 @@ function Show-UpdateNotice {
         $manifest=Join-Path $PSScriptRoot 'payload\manifest.json'
         $current=if(Test-Path -LiteralPath $manifest){
             (Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json).release_version
-        }else{'v0.8.2'}
+        }else{'v0.8.3'}
         [Net.ServicePointManager]::SecurityProtocol=[Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
         $releases=Get-UpdateReleases
         $new=Find-NewRelease $releases $current

@@ -10,7 +10,7 @@ class RecoveryTests(unittest.TestCase):
         self.game=self.root/'Game with spaces';self.payload=self.root/'payload';self.payload.mkdir()
         self.dll=self.game/'PCM/Binaries/Win64/GameCyclingDLL_Master.dll';self.dll.parent.mkdir(parents=True)
         self.pak=self.game/'PCM/Content/Paks/pakchunk99-PCM2026ZH_P.pak';self.pak.parent.mkdir(parents=True)
-        self.backup=self.game/'PCM26-ZH-Backup-26869579';self.pending=self.backup/'pending.json'
+        self.backup=self.game/'PCM26-ZH-Backup-27476508';self.pending=self.backup/'pending.json'
         self.original=b'original DLL';self.patched=b'patched DLL';self.overlay=b'overlay data'
         self.dll.write_bytes(self.original)
         (self.payload/self.dll.name).write_bytes(self.patched);(self.payload/self.pak.name).write_bytes(self.overlay)
@@ -127,14 +127,14 @@ class RecoveryTests(unittest.TestCase):
         stock,zh=b'original database',b'Chinese database'
         db=self.root/'profile/Pro Cycling Manager 2026/Mod/Default/OfficialLocal.cdb'
         db.parent.mkdir(parents=True)
-        backup=db.parents[2]/'PCM26-ZH-Backup-26869579/OfficialLocal.original.cdb'
+        backup=db.parents[2]/'PCM26-ZH-Backup-27476508/OfficialLocal.original.cdb'
         overlay=b'pak'+zh
         (self.payload/self.pak.name).write_bytes(overlay)
         self.manifest['sha256']=sha(overlay)
         (self.payload/'manifest.json').write_text(json.dumps(self.manifest))
         script=self.script.read_text(encoding='utf-8-sig')
         for old,new in [
-            ('057e8bf8d1d9b8115f8bbf1994eccbd04d53fa8f782e3d4736f080a986330a49',sha(overlay)),
+            ('1b13c7e6cbf62bc88ff11bff1f4b1e612be5d36dc39002448ec4b04d334ca469',sha(overlay)),
             ('f4ca491217d7390b9d16b5be88eb5bc22bcc137c89eab48bab76389d9ba7b7af',sha(stock)),
             ('e35fd8e8d04625d939a3a57a45a900c8cb1cd26e1b3ffc805ebd19e873246dfe',sha(zh)),
             ('Position=1458558','Position=3'),('ReadBytes(1453323)',f'ReadBytes({len(zh)})')]:
